@@ -139,8 +139,8 @@ app.get('/api/data', async (req, res) => {
 
 app.get('/', (req, res) => res.send(HTML));
 
-app.listen(PORT, () => {
-  console.log(`Dashboard running → http://localhost:${PORT}`);
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`Dashboard running → http://0.0.0.0:${PORT}`);
   console.log(`Wallet: ${WALLET}`);
 });
 
