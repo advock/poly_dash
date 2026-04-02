@@ -49,6 +49,7 @@ async function fetchActivity() {
       params: { user: WALLET, limit: 50 }, timeout: 10000,
     });
     const items = Array.isArray(data) ? data : [];
+    if (items.length > 0) console.log('[activity sample]', JSON.stringify(items[0], null, 2));
     toCache(k, items);
     return items;
   } catch { return []; }
@@ -135,7 +136,7 @@ async function buildDashboardData() {
   const activityRows = activity.slice(0, 30).map(a => ({
     title:    a.title || a.market_slug || '—',
     side:     a.side || '—',
-    outcome:  a.outcomeIndex === 0 ? 'YES' : a.outcomeIndex === 1 ? 'NO' : (a.outcome || '—'),
+    outcome:  a.outcome || a.outcomeName || a.outcome_name || (a.outcomeIndex === 0 ? 'YES' : a.outcomeIndex === 1 ? 'NO' : '—'),
     price:    parseFloat(a.price || 0),
     size:     parseFloat(a.usdcSize || a.size || 0),
     ts:       a.createdAt || a.timestamp || a.created_at || null,
@@ -362,7 +363,7 @@ function timeAgo(ts) {
 function actRow(a) {
   const isBuy = (a.side || '').toUpperCase() === 'BUY';
   const outCls = a.outcome === 'YES' ? 'badge-yes' : 'badge-no';
-  const amtCls = isBuy ? 'neg' : 'pos';
+  const amtCls = isBuy ? 'neu' : 'pos';
   const verb   = isBuy ? 'Bought' : 'Sold';
   const imgEl  = a.image
     ? \`<img class="act-img" src="\${a.image}" onerror="this.style.display='none'">\`
@@ -374,7 +375,7 @@ function actRow(a) {
       <div class="act-meta">\${verb} · <span class="badge \${outCls}" style="font-size:10px;padding:1px 6px">\${a.outcome}</span> · \${f3(a.price)} avg</div>
     </div>
     <div class="act-right">
-      <div class="act-amount \${amtCls}">\${isBuy ? '-' : '+'}$\${Math.abs(a.size).toFixed(2)}</div>
+      <div class="act-amount \${amtCls}">\$\${Math.abs(a.size).toFixed(2)}</div>
       <div class="act-time">\${timeAgo(a.ts)}</div>
     </div>
   </div>\`;
