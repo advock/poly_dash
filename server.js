@@ -62,7 +62,7 @@ async function fetchClobMarket(conditionId) {
     const { data } = await axios.get(`https://clob.polymarket.com/markets/${conditionId}`, { timeout: 8000 });
     toCache(k, data);
     return data;
-  } catch { return null; }
+  } catch(e) { console.log("[clob-fail]", conditionId.slice(0,20), e.message); return null; }
 }
 
 async function fetchAllPrices(conditionIds) {
@@ -93,6 +93,7 @@ function getMidPrice(clobMarket, outcome) {
     const mid = (bid + ask) / 2;
     return outcome.toUpperCase() === 'YES' ? mid : 1 - mid;
   }
+  console.log("[no-price]", outcome, JSON.stringify(clobMarket).slice(0,200));
   return null;
 }
 
